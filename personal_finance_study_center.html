@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Indiana Brakken">
+<title>Personal Finance Study Center</title>
+<style>
+:root {
+  --navy:#14213d; --navy2:#243b63; --pink:#c2457a; --pink-light:#f9e8ef;
+  --paper:#fdf8fa; --ink:#202437; --muted:#667085; --line:#e5dce2;
+  --green:#26734d; --green-light:#e8f5ed; --red:#b3363f; --red-light:#fbeaec;
+  --white:#fff;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:Arial, sans-serif; line-height:1.55; }
+header { background:var(--navy); color:white; padding:28px 20px 0; }
+.wrap { max-width:980px; margin:auto; }
+header a { color:#f4b8d0; text-decoration:none; font-size:.92rem; }
+h1 { margin:12px 0 5px; font-family:Georgia,serif; font-size:2.1rem; }
+header p { color:#e1e6f0; max-width:680px; margin:0 0 22px; }
+nav { display:flex; flex-wrap:wrap; gap:6px; }
+nav button { border:0; padding:11px 16px; border-radius:8px 8px 0 0; background:var(--navy2); color:white; font-weight:700; cursor:pointer; }
+nav button[aria-selected="true"] { background:var(--paper); color:var(--navy); }
+main { max-width:980px; margin:auto; padding:26px 20px 60px; }
+section[hidden] { display:none !important; }
+h2,h3 { color:var(--navy); }
+h2 { margin-top:0; font-family:Georgia,serif; }
+.problem { background:#fff; border-left:5px solid var(--pink); padding:16px 18px; border-radius:8px; margin:0 0 24px; }
+.problem strong { display:block; color:var(--navy); margin-bottom:5px; }
+.problem p { margin:0; }
+.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.card { background:white; border:1px solid var(--line); border-radius:12px; padding:18px; margin:14px 0; }
+.card h3 { margin:0 0 12px; }
+label { display:block; font-weight:700; margin:12px 0 5px; color:var(--navy); }
+input, select { width:100%; padding:10px 11px; border:1px solid #b9bdc9; border-radius:7px; background:white; font:inherit; color:var(--ink); }
+input:focus,select:focus,button:focus-visible { outline:3px solid #e7a8c2; outline-offset:2px; }
+button.action { border:0; border-radius:8px; background:var(--pink); color:white; padding:11px 17px; margin-top:14px; font-weight:700; cursor:pointer; }
+button.secondary { background:var(--navy); }
+button.small { padding:7px 11px; margin:5px 0; }
+.metric { background:#f5eff3; border-radius:9px; padding:13px; }
+.metric span { display:block; color:var(--muted); font-size:.88rem; }
+.metric strong { display:block; color:var(--navy); font-size:1.35rem; overflow-wrap:anywhere; }
+.metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:16px; }
+.good { color:var(--green); font-weight:700; }
+.bad { color:var(--red); font-weight:700; }
+.note { color:var(--muted); font-size:.92rem; }
+.result { margin-top:14px; padding:13px; border-radius:8px; background:#f4f5f8; min-height:45px; }
+.bar { height:14px; border-radius:20px; background:#eee8ed; overflow:hidden; margin:8px 0 14px; }
+.bar > div { height:100%; background:var(--pink); width:0%; }
+table { width:100%; border-collapse:collapse; margin-top:10px; }
+th,td { text-align:left; padding:9px 7px; border-bottom:1px solid var(--line); }
+th { color:var(--navy); }
+.quiz-question { border:1px solid var(--line); border-radius:9px; padding:15px; margin:13px 0; background:white; }
+.quiz-question p { font-weight:700; margin:0 0 9px; }
+.quiz-question label { display:flex; gap:9px; align-items:flex-start; font-weight:400; color:var(--ink); margin:8px 0; }
+.quiz-question input { width:auto; margin-top:5px; }
+footer { text-align:center; color:var(--muted); padding:25px; font-size:.9rem; }
+@media (max-width:680px) {
+ .grid { grid-template-columns:1fr; }
+ .metrics { grid-template-columns:1fr; }
+ h1 { font-size:1.7rem; }
+ nav button { flex:1 1 42%; border-radius:7px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="index.html">← Back to Indie &amp; Co.</a>
+    <h1>Personal Finance Study Center</h1>
+    <p>Build a monthly budget, understand where your money goes, plan a savings goal, and practice making everyday financial decisions.</p>
+    <nav aria-label="Study center sections">
+      <button type="button" data-tab="budget" aria-selected="true">My Budget</button>
+      <button type="button" data-tab="learn" aria-selected="false">Learn</button>
+      <button type="button" data-tab="goals" aria-selected="false">Savings Goals</button>
+      <button type="button" data-tab="practice" aria-selected="false">Practice</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="problem">
+    <strong>My learning problem — replace this with your own three-line statement.</strong>
+    <p>[Write three lines in your own words explaining a specific budgeting or personal-finance problem you have experienced, why it is difficult, and what you want to be able to do better. Your professor requires this statement to be written without AI.]</p>
+  </div>
+
+  <section id="budget">
+    <h2>Build a monthly budget</h2>
+    <p>Enter your estimated monthly take-home income and expenses. Use your own numbers; this calculator does not assume a salary or spending pattern.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Monthly income</h3>
+        <label for="income">Take-home income after taxes ($)</label>
+        <input id="income" type="number" min="0" step="0.01" placeholder="Example: 2800">
+        <p class="note">Use the amount that actually reaches your bank account, not your gross salary.</p>
+      </div>
+      <div class="card">
+        <h3>Monthly expenses</h3>
+        <label for="housing">Housing and utilities ($)</label><input id="housing" type="number" min="0" step=".01" value="0">
+        <label for="food">Groceries and dining ($)</label><input id="food" type="number" min="0" step=".01" value="0">
+        <label for="transport">Transportation ($)</label><input id="transport" type="number" min="0" step=".01" value="0">
+        <label for="school">School and personal essentials ($)</label><input id="school" type="number" min="0" step=".01" value="0">
+        <label for="subscriptions">Subscriptions and entertainment ($)</label><input id="subscriptions" type="number" min="0" step=".01" value="0">
+        <label for="other">Other expenses ($)</label><input id="other" type="number" min="0" step=".01" value="0">
+        <label for="saving">Planned savings ($)</label><input id="saving" type="number" min="0" step=".01" value="0">
+        <button class="action" id="calculate" type="button">Calculate my budget</button>
+      </div>
+    </div>
+    <div class="card" aria-live="polite">
+      <h3>Your monthly snapshot</h3>
+      <div class="metrics">
+        <div class="metric"><span>Monthly income</span><strong id="outIncome">$0.00</strong></div>
+        <div class="metric"><span>Total expenses + savings</span><strong id="outSpending">$0.00</strong></div>
+        <div class="metric"><span>Money left over</span><strong id="outLeft">$0.00</strong></div>
+      </div>
+      <div id="budgetMessage" class="result">Enter your numbers and calculate your budget to see your results.</div>
+      <h3>Where your money is going</h3>
+      <div class="bar"><div id="spendingBar"></div></div>
+      <p class="note" id="spendingText">Your spending percentage will appear here.</p>
+      <table>
+        <thead><tr><th>Category</th><th>Monthly amount</th><th>Share of income</th></tr></thead>
+        <tbody id="breakdown"><tr><td colspan="3">Calculate your budget to see the breakdown.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="learn" hidden>
+    <h2>Understand the basics</h2>
+    <p>These short explanations connect common personal-finance terms to decisions you make in a monthly budget.</p>
+    <div class="card">
+      <h3>1. Gross income vs. take-home pay</h3>
+      <p><strong>Gross income</strong> is what you earn before taxes and payroll deductions. <strong>Take-home pay</strong> is what remains after those deductions. A realistic monthly budget should usually start with take-home pay because that is the money available to spend.</p>
+    </div>
+    <div class="card">
+      <h3>2. Fixed vs. variable expenses</h3>
+      <p><strong>Fixed expenses</strong> tend to stay similar each month, such as rent or a phone bill. <strong>Variable expenses</strong> change, such as groceries, gas, and entertainment. Tracking variable expenses can reveal places where you may be able to adjust spending.</p>
+    </div>
+    <div class="card">
+      <h3>3. Needs, wants, and savings</h3>
+      <p><strong>Needs</strong> are expenses required for basic living, such as housing, food, and essential transportation. <strong>Wants</strong> are optional purchases. <strong>Savings</strong> is money set aside for future expenses or goals. The right balance depends on your income and circumstances.</p>
+    </div>
+    <div class="card">
+      <h3>4. Emergency fund</h3>
+      <p>An emergency fund is money reserved for unexpected costs, such as an urgent car repair or a sudden loss of income. Start with a manageable goal and build it over time. Keep it accessible and separate from money intended for everyday spending.</p>
+    </div>
+    <div class="card">
+      <h3>5. The zero-based budget idea</h3>
+      <p>A zero-based budget gives every dollar of take-home income a planned purpose: expenses, savings, or debt payments. The goal is for income minus planned allocations to equal zero. This does not mean spending every dollar; savings is one of the planned purposes.</p>
+    </div>
+  </section>
+
+  <section id="goals" hidden>
+    <h2>Plan a savings goal</h2>
+    <p>Use this calculator to estimate how long it may take to reach a savings target with regular monthly contributions.</p>
+    <div class="card">
+      <div class="grid">
+        <div><label for="target">Savings goal ($)</label><input id="target" type="number" min="1" step=".01" placeholder="Example: 1200"></div>
+        <div><label for="current">Already saved ($)</label><input id="current" type="number" min="0" step=".01" value="0"></div>
+        <div><label for="contribution">Amount you can save each month ($)</label><input id="contribution" type="number" min="1" step=".01" placeholder="Example: 100"></div>
+        <div><label for="startDate">When would you like to start?</label><input id="startDate" type="month"></div>
+      </div>
+      <button class="action" id="goalCalc" type="button">Calculate my timeline</button>
+      <div class="result" id="goalResult" aria-live="polite">Enter your goal, current savings, and monthly contribution.</div>
+    </div>
+    <div class="card">
+      <h3>Think about your goal</h3>
+      <p>Is this goal for an emergency fund, tuition, travel, a large purchase, or something else? A useful goal has a clear amount, a reason, and a realistic monthly contribution.</p>
+    </div>
+  </section>
+
+  <section id="practice" hidden>
+    <h2>Check your understanding</h2>
+    <p>Answer the questions without looking at the explanations first. Select “Check my answers” to see your score and explanations.</p>
+    <form id="quizForm">
+      <div class="quiz-question">
+        <p>1. Which amount should you generally use as the starting point for a monthly spending budget?</p>
+        <label><input type="radio" name="q1" value="a"> Gross income before taxes</label>
+        <label><input type="radio" name="q1" value="b"> Take-home pay after deductions</label>
+        <label><input type="radio" name="q1" value="c"> Your credit limit</label>
+        <div class="note" id="why1"></div>
+      </div>
+      <div class="quiz-question">
+        <p>2. Which is usually a variable expense?</p>
+        <label><input type="radio" name="q2" value="a"> Monthly rent that stays the same</label>
+        <label><input type="radio" name="q2" value="b"> A fixed monthly subscription</label>
+        <label><input type="radio" name="q2" value="c"> Groceries</label>
+        <div class="note" id="why2"></div>
+      </div>
+      <div class="quiz-question">
+        <p>3. In a zero-based budget, what does a zero balance mean?</p>
+        <label><input type="radio" name="q3" value="a"> All income has been assigned a purpose, including savings</label>
+        <label><input type="radio" name="q3" value="b"> You must spend all your income</label>
+        <label><input type="radio" name="q3" value="c"> You have no money in your bank account</label>
+        <div class="note" id="why3"></div>
+      </div>
+      <div class="quiz-question">
+        <p>4. You want to save $600 and can put away $75 each month. About how many months will it take if you start from $0?</p>
+        <label><input type="radio" name="q4" value="a"> 6 months</label>
+        <label><input type="radio" name="q4" value="b"> 8 months</label>
+        <label><input type="radio" name="q4" value="c"> 10 months</label>
+        <div class="note" id="why4"></div>
+      </div>
+      <button class="action" type="submit">Check my answers</button>
+      <button class="action secondary" type="button" id="resetQuiz">Try again</button>
+    </form>
+    <div class="result" id="quizResult" aria-live="polite">Your score will appear here after you submit your answers.</div>
+  </section>
+</main>
+<footer>Personal Finance Study Center · BMIS 235</footer>
+
+<script>
+const tabButtons = document.querySelectorAll('[data-tab]');
+tabButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    const selected = button.dataset.tab;
+    document.querySelectorAll('main section').forEach(section => {
+      section.hidden = section.id !== selected;
+    });
+    tabButtons.forEach(tab => tab.setAttribute('aria-selected', String(tab === button)));
+  });
+});
+
+const money = value => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'}).format(value);
+const expenseFields = [
+  ['Housing and utilities','housing'], ['Groceries and dining','food'],
+  ['Transportation','transport'], ['School and personal essentials','school'],
+  ['Subscriptions and entertainment','subscriptions'], ['Other expenses','other'],
+  ['Planned savings','saving']
+];
+function numberFrom(id) {
+  const value = Number(document.getElementById(id).value);
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+document.getElementById('calculate').addEventListener('click', () => {
+  const income = numberFrom('income');
+  const rows = expenseFields.map(([name,id]) => ({name,amount:numberFrom(id)}));
+  const total = rows.reduce((sum,row) => sum + row.amount,0);
+  const left = income - total;
+  document.getElementById('outIncome').textContent = money(income);
+  document.getElementById('outSpending').textContent = money(total);
+  const leftEl = document.getElementById('outLeft');
+  leftEl.textContent = money(left);
+  leftEl.className = left < 0 ? 'bad' : 'good';
+  const message = document.getElementById('budgetMessage');
+  if (income <= 0) {
+    message.textContent = 'Enter a monthly take-home income greater than $0 to calculate your budget.';
+  } else if (left < 0) {
+    message.innerHTML = '<span class="bad">Your planned expenses are higher than your income.</span> Review the categories and look for expenses you can reduce, delay, or plan differently.';
+  } else if (left === 0) {
+    message.innerHTML = '<span class="good">Your budget is balanced.</span> Every dollar has a planned purpose. Make sure your savings amount is realistic.';
+  } else {
+    message.innerHTML = '<span class="good">You have money left unassigned.</span> Consider giving it a purpose, such as extra savings, upcoming bills, or debt payments.';
+  }
+  const pct = income > 0 ? Math.min(100, total/income*100) : 0;
+  document.getElementById('spendingBar').style.width = pct + '%';
+  document.getElementById('spendingText').textContent = income > 0
+    ? Math.round(pct) + '% of your take-home income is assigned to expenses and savings.'
+    : 'Enter income to calculate your percentage.';
+  document.getElementById('breakdown').innerHTML = rows.map(row =>
+    `<tr><td>${row.name}</td><td>${money(row.amount)}</td><td>${income > 0 ? (row.amount/income*100).toFixed(1)+'%' : '—'}</td></tr>`
+  ).join('') + `<tr><th>Total</th><th>${money(total)}</th><th>${income > 0 ? (total/income*100).toFixed(1)+'%' : '—'}</th></tr>`;
+});
+
+document.getElementById('goalCalc').addEventListener('click', () => {
+  const target = numberFrom('target');
+  const current = numberFrom('current');
+  const contribution = numberFrom('contribution');
+  const start = document.getElementById('startDate').value;
+  const output = document.getElementById('goalResult');
+  if (!target || !contribution) {
+    output.textContent = 'Please enter a savings goal greater than $0 and a monthly contribution greater than $0.';
+    return;
+  }
+  const remaining = Math.max(0,target-current);
+  const months = Math.ceil(remaining/contribution);
+  if (months === 0) {
+    output.textContent = 'You have already reached this savings goal. Nice work!';
+    return;
+  }
+  let finishText = '';
+  if (start) {
+    const [year,month] = start.split('-').map(Number);
+    const date = new Date(year,month-1+months,1);
+    finishText = ' Estimated completion: ' + date.toLocaleDateString('en-US',{month:'long',year:'numeric'}) + '.';
+  }
+  output.textContent = `You need ${money(remaining)} more. At ${money(contribution)} per month, it will take about ${months} month${months===1?'':'s'}.${finishText} This estimate does not include interest or unexpected withdrawals.`;
+});
+
+const answers = {
+  q1:{answer:'b',why:'Take-home pay is the money available after taxes and payroll deductions.'},
+  q2:{answer:'c',why:'Grocery costs can change from month to month, so groceries are usually variable.'},
+  q3:{answer:'a',why:'A zero-based budget assigns all income to categories. Savings can be one of those categories.'},
+  q4:{answer:'b',why:'$600 divided by $75 per month equals 8 months.'}
+};
+document.getElementById('quizForm').addEventListener('submit', event => {
+  event.preventDefault();
+  let score = 0;
+  Object.entries(answers).forEach(([name,item],index) => {
+    const selected = document.querySelector(`input[name="${name}"]:checked`);
+    const correct = selected && selected.value === item.answer;
+    if (correct) score++;
+    document.getElementById('why'+(index+1)).textContent =
+      (correct ? 'Correct. ' : 'Review: ') + item.why;
+  });
+  document.getElementById('quizResult').textContent = `You got ${score} out of 4 correct. Review the explanations, then try again to check your understanding.`;
+});
+document.getElementById('resetQuiz').addEventListener('click', () => {
+  document.getElementById('quizForm').reset();
+  Object.keys(answers).forEach((name,index) => document.getElementById('why'+(index+1)).textContent = '');
+  document.getElementById('quizResult').textContent = 'Your score will appear here after you submit your answers.';
+});
+</script>
+</body>
+</html>
