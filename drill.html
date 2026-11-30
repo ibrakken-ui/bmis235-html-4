@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variance Drill | Accounting 261 Study Desk</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="drill.html" aria-current="page">Variance Drill</a>
+    <a href="listen.html">Audio Prompt Maker</a>
+  </nav>
+</header>
+<main>
+  <h1>Variance Drill</h1>
+  <p>Each problem gives you a static budget and actual results. Find the flexible budget, then the variance (actual vs. flexible budget) and whether it is favorable or unfavorable.</p>
+  <p id="tally" role="status"><strong>Score:</strong> 0 of 0 problems fully correct</p>
+
+  <div class="card">
+    <p id="intro"></p>
+    <table id="facts"></table>
+
+    <label for="flex" id="flexLabel"></label>
+    <input type="text" id="flex" inputmode="numeric" autocomplete="off" placeholder="Enter a dollar amount">
+
+    <label for="var">Size of the variance (leave out the F or U)</label>
+    <input type="text" id="var" inputmode="numeric" autocomplete="off" placeholder="Enter a dollar amount">
+
+    <div class="fvu" role="group" aria-label="Favorable or unfavorable">
+      <button type="button" id="fav" aria-pressed="false">Favorable (F)</button>
+      <button type="button" id="unf" aria-pressed="false">Unfavorable (U)</button>
+    </div>
+
+    <button class="btn" id="check">Check my answer</button>
+    <button class="btn alt" id="next">New problem</button>
+    <div id="result" class="result" hidden role="status"></div>
+  </div>
+</main>
+
+<script>
+  var cur = null, pick = null, solved = 0, tried = 0;
+
+  function rnd(min, max, step) { return min + step * Math.floor(Math.random() * ((max - min) / step + 1)); }
+  function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+  function num(s) { var v = parseFloat(String(s).replace(/[$,\s]/g, '')); return isNaN(v) ? null : v; }
+
+  function makeProblem() {
+    var isCost = Math.random() < 0.6;
+    var S = rnd(800, 2000, 100);
+    var A;
+    do { A = S + rnd(-400, 400, 100); } while (A === S || A <= 0);
+    var p = { isCost: isCost, S: S, A: A };
+    if (isCost) {
+      p.v = rnd(8, 40, 2);       // variable cost per unit
+      p.F = rnd(4000, 20000, 500); // fixed cost
+      p.static = p.v * S + p.F;
+      p.flex = p.v * A + p.F;
+    } else {
+      p.price = rnd(20, 80, 2);   // selling price per unit
+      p.static = p.price * S;
+      p.flex = p.price * A;
+    }
+    var pct;
+    do { pct = rnd(-8, 8, 1); } while (pct === 0);
+    p.actual = Math.round(p.flex * (1 + pct / 100) / 10) * 10;
+    if (p.actual === p.flex) p.actual += 10;
+    p.diff = p.actual - p.flex;
+    // Costs: actual above flexible budget is unfavorable. Revenue: actual above flexible budget is favorable.
+    p.answerFU = p.isCost ? (p.diff > 0 ? 'U' : 'F') : (p.diff > 0 ? 'F' : 'U');
+    return p;
+  }
+
+  function render() {
+    cur = makeProblem(); pick = null;
+    var rows = '<tr><th>Item</th><th>Amount</th></tr>' +
+      '<tr><td>Static budget units</td><td>' + cur.S.toLocaleString('en-US') + '</td></tr>' +
+      '<tr><td>Actual units</td><td>' + cur.A.toLocaleString('en-US') + '</td></tr>';
+    if (cur.isCost) {
+      rows += '<tr><td>Budgeted variable cost per unit</td><td>' + money(cur.v) + '</td></tr>' +
+              '<tr><td>Budgeted fixed costs (total)</td><td>' + money(cur.F) + '</td></tr>' +
+              '<tr><td>Static budget total cost</td><td>' + money(cur.static) + '</td></tr>' +
+              '<tr><td>Actual total cost</td><td>' + money(cur.actual) + '</td></tr>';
+      document.getElementById('intro').textContent = 'A company budgeted its total production cost using the numbers below.';
+      document.getElementById('flexLabel').textContent = 'Flexible budget total cost at the actual number of units';
+    } else {
+      rows += '<tr><td>Budgeted selling price per unit</td><td>' + money(cur.price) + '</td></tr>' +
+              '<tr><td>Static budget revenue</td><td>' + money(cur.static) + '</td></tr>' +
+              '<tr><td>Actual revenue</td><td>' + money(cur.actual) + '</td></tr>';
+      document.getElementById('intro').textContent = 'A company budgeted its sales revenue using the numbers below.';
+      document.getElementById('flexLabel').textContent = 'Flexible budget revenue at the actual number of units';
+    }
+    document.getElementById('facts').innerHTML = rows;
+    document.getElementById('flex').value = '';
+    document.getElementById('var').value = '';
+    document.getElementById('result').hidden = true;
+    document.getElementById('check').disabled = false;
+    setPick(null);
+  }
+
+  function setPick(v) {
+    pick = v;
+    document.getElementById('fav').setAttribute('aria-pressed', v === 'F' ? 'true' : 'false');
+    document.getElementById('unf').setAttribute('aria-pressed', v === 'U' ? 'true' : 'false');
+  }
+  document.getElementById('fav').onclick = function () { setPick('F'); };
+  document.getElementById('unf').onclick = function () { setPick('U'); };
+
+  document.getElementById('check').onclick = function () {
+    var f = num(document.getElementById('flex').value);
+    var v = num(document.getElementById('var').value);
+    var res = document.getElementById('result');
+    if (f === null || v === null || pick === null) {
+      res.className = 'result wrong'; res.hidden = false;
+      res.textContent = 'Fill in both amounts and choose Favorable or Unfavorable first.';
+      return;
+    }
+    var okFlex = Math.round(f) === Math.round(cur.flex);
+    var okVar = Math.round(Math.abs(v)) === Math.abs(cur.diff);
+    var okFU = pick === cur.answerFU;
+    var all = okFlex && okVar && okFU;
+    tried++; if (all) solved++;
+    document.getElementById('tally').innerHTML = '<strong>Score:</strong> ' + solved + ' of ' + tried + ' problems fully correct';
+
+    var steps;
+    if (cur.isCost) {
+      steps = 'Flexible budget = variable cost per unit × actual units + fixed costs = ' + money(cur.v) + ' × ' + cur.A.toLocaleString('en-US') + ' + ' + money(cur.F) + ' = ' + money(cur.flex) + '. ';
+    } else {
+      steps = 'Flexible budget = selling price per unit × actual units = ' + money(cur.price) + ' × ' + cur.A.toLocaleString('en-US') + ' = ' + money(cur.flex) + '. ';
+    }
+    steps += 'Variance = actual − flexible budget = ' + money(cur.actual) + ' − ' + money(cur.flex) + ' = ' + (cur.diff < 0 ? '−' : '') + money(Math.abs(cur.diff)) + ', which is ' + (cur.answerFU === 'F' ? 'favorable' : 'unfavorable') + ' ';
+    steps += cur.isCost ? '(a cost above the flexible budget is unfavorable; below is favorable).' : '(revenue above the flexible budget is favorable; below is unfavorable).';
+
+    res.hidden = false;
+    res.className = 'result ' + (all ? 'right' : 'wrong');
+    res.textContent = (all ? 'All correct. ' : 'Not quite: ' + [okFlex ? '' : 'flexible budget', okVar ? '' : 'variance amount', okFU ? '' : 'favorable/unfavorable'].filter(Boolean).join(', ') + ' needs another look. ') + steps;
+  };
+  document.getElementById('next').onclick = render;
+  render();
+</script>
+</body>
+</html>
